@@ -1,0 +1,118 @@
+openapi: 3.0.3
+info:
+  title: Monthly Games Common Backend API
+  description: 공통 백엔드 API 명세
+  version: 0.1.0
+
+servers:
+  - url: https://api.monthly-games.com/v1
+    description: Production
+  - url: https://api-staging.monthly-games.com/v1
+    description: Staging
+
+paths:
+  /auth/login:
+    post:
+      summary: 로그인
+      tags:
+        - Auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: 로그인 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+
+  /economy/currencies:
+    get:
+      summary: 재화 조회
+      tags:
+        - Economy
+      responses:
+        '200':
+          description: 재화 목록
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrenciesResponse'
+
+  /gacha/pull:
+    post:
+      summary: 가챠 뽑기
+      tags:
+        - Gacha
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GachaPullRequest'
+      responses:
+        '200':
+          description: 가챠 결과
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GachaPullResponse'
+
+components:
+  schemas:
+    LoginRequest:
+      type: object
+      properties:
+        provider:
+          type: string
+          enum: [google, apple, guest]
+        token:
+          type: string
+
+    LoginResponse:
+      type: object
+      properties:
+        user_id:
+          type: string
+        access_token:
+          type: string
+
+    CurrenciesResponse:
+      type: object
+      properties:
+        gold:
+          type: integer
+        gems:
+          type: integer
+        energy:
+          type: integer
+
+    GachaPullRequest:
+      type: object
+      properties:
+        gacha_id:
+          type: string
+        count:
+          type: integer
+          enum: [1, 10]
+
+    GachaPullResponse:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/GachaResult'
+
+    GachaResult:
+      type: object
+      properties:
+        item_id:
+          type: string
+        rarity:
+          type: string
+          enum: [common, rare, epic, legendary]
